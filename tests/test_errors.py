@@ -1,10 +1,11 @@
 import pytest
+import io
 import socket
 from unittest import mock
 from pytest import raises
 from requests import Request
 from requests.exceptions import ConnectionError
-
+from httpie.context import Environment, LogLevel, LOG_LEVEL_DISPLAY_THRESHOLDS
 from httpie.status import ExitStatus
 from .utils import HTTP_OK, http
 
@@ -74,3 +75,45 @@ def test_response_mime_option_invalid_mime_type(httpbin_both):
         tolerate_error_exit_status=True,
     )
     assert "'foobar' doesn’t look like a mime type" in r.stderr
+
+
+class _TtyStream(io.StringIO):
+    def isatty(self):
+        return True
+
+
+class _RedirectedStream(io.StringIO):
+    def isatty(self):
+        return False
+
+
+def test_log_error_respects_quiet_when_stdout_redirected():
+    # Regression test for: with stdout redirected (not a tty), the
+    # `--quiet` threshold check was bypassed and warnings leaked to the
+    # original stderr. The `--quiet` intent should hold regardless of
+    # stdout redirection.
+    terminal_stderr = _TtyStream()
+    env = Environment(
+        stdout=_RedirectedStream(),
+        stderr=_RedirectedStream(),
+        stdout_isatty=False,
+        stderr_isatty=True,
+    )
+    env.quiet = LOG_LEVEL_DISPLAY_THRESHOLDS[LogLevel.WARNING]
+    env._orig_stderr = terminal_stderr
+    env.log_error('should be suppressed', level=LogLevel.WARNING)
+    assert terminal_stderr.getvalue() == ''
+
+
+def test_log_error_always_shows_errors_when_stdout_redirected():
+    terminal_stderr = _TtyStream()
+    env = Environment(
+        stdout=_RedirectedStream(),
+        stderr=_RedirectedStream(),
+        stdout_isatty=False,
+        stderr_isatty=True,
+    )
+    env.quiet = 99
+    env._orig_stderr = terminal_stderr
+    env.log_error('errors are never hidden', level=LogLevel.ERROR)
+    assert 'errors are never hidden' in terminal_stderr.getvalue()
