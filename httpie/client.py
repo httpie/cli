@@ -13,7 +13,7 @@ import urllib3
 from urllib3.util import SKIP_HEADER, SKIPPABLE_HEADERS
 
 from . import __version__
-from .adapters import HTTPieHTTPAdapter
+from .adapters import HTTPieHTTPAdapter, attach_interim_responses
 from .cli.constants import HTTP_OPTIONS
 from .cli.dicts import HTTPHeadersDict
 from .cli.nested_json import unwrap_top_level_list_if_needed
@@ -116,6 +116,7 @@ def collect_messages(
                     **send_kwargs_merged,
                     **send_kwargs,
                 )
+            attach_interim_responses(response)
             response._httpie_headers_parsed_at = monotonic()
             expired_cookies += get_expired_cookies(
                 response.headers.get('Set-Cookie', '')

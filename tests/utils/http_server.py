@@ -116,6 +116,21 @@ def set_cookies(handler):
     handler.end_headers()
 
 
+@TestHandler.handler('GET', '/informational')
+def informational_then_ok(handler):
+    handler.wfile.write(
+        b'HTTP/1.1 102 Processing\r\n'
+        b'X-Interim: yes\r\n'
+        b'\r\n'
+        b'HTTP/1.1 200 OK\r\n'
+        b'Content-Type: text/plain\r\n'
+        b'Content-Length: 5\r\n'
+        b'\r\n'
+        b'hello'
+    )
+    handler.wfile.flush()
+
+
 @TestHandler.handler('GET', '/cookies/set-and-redirect')
 def set_cookie_and_redirect(handler):
     handler.send_response(302)
