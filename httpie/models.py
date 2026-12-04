@@ -83,7 +83,11 @@ class HTTPResponse(HTTPMessage):
             for cookie in split_cookies(value)
             if header == 'Set-Cookie'
         )
-        return '\r\n'.join(headers)
+        rendered = '\r\n'.join(headers)
+        interim = getattr(original, '_httpie_interim_responses', None)
+        if interim:
+            rendered = '\r\n\r\n'.join(interim) + '\r\n\r\n' + rendered
+        return rendered
 
     @property
     def metadata(self) -> str:

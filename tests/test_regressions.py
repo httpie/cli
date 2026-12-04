@@ -28,6 +28,21 @@ def test_output_devnull(httpbin):
     http('--output=/dev/null', httpbin + '/get')
 
 
+def test_informational_response_is_followed_by_final_response(http_server):
+    """
+    https://github.com/httpie/cli/issues/752
+
+    A 102 Processing response is interim. HTTPie must print it when response
+    headers are requested, then print the final response instead of exiting.
+    """
+    r = http('--pretty=none', '--print=hb', http_server + '/informational')
+    assert 'HTTP/1.1 102 Processing' in r
+    assert 'X-Interim: yes' in r
+    assert 'HTTP/1.1 200 OK' in r
+    assert 'hello' in r
+    assert r.index('102') < r.index('200')
+
+
 def test_verbose_redirected_stdout_separator(httpbin):
     """
 
