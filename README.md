@@ -89,10 +89,10 @@ Build and print a request without sending it using [offline mode](https://httpie
 http --offline pie.dev/post hello=offline
 ```
 
-Use [GitHub API](https://developer.github.com/v3/issues/comments/#create-a-comment) to post a comment on an [Issue](https://github.com/httpie/cli/issues/83) with [authentication](https://httpie.io/docs#authentication):
+Fetch the [authenticated GitHub user](https://docs.github.com/en/rest/users/users#get-the-authenticated-user) with [bearer authentication](https://httpie.io/docs/cli#bearer-auth). Set `GITHUB_TOKEN` in your environment first:
 
 ```bash
-http -a USERNAME POST https://api.github.com/repos/httpie/cli/issues/83/comments body='HTTPie is awesome! :heart:'
+http -A bearer -a "$GITHUB_TOKEN" GET https://api.github.com/user
 ```
 
 [See more examples →](https://httpie.io/docs#examples)
