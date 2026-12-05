@@ -25,6 +25,11 @@ class Response(requests.Response):
 
 class TestDownloadUtils:
 
+    @pytest.mark.parametrize('unit', ['Bytes', 'BYTES', 'bYtEs'])
+    @pytest.mark.parametrize('length', ['200', '*'])
+    def test_content_range_unit_is_case_insensitive(self, unit, length):
+        assert parse_content_range(f'{unit} 100-199/{length}', 100) == 200
+
     def test_Content_Range_parsing(self):
         parse = parse_content_range
 
