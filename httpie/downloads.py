@@ -43,7 +43,7 @@ def parse_content_range(content_range: str, resumed_from: int) -> int:
         r'^bytes (?P<first_byte_pos>\d+)-(?P<last_byte_pos>\d+)'
         r'/(\*|(?P<instance_length>\d+))$'
     )
-    match = re.match(pattern, content_range)
+    match = re.match(pattern, content_range, re.IGNORECASE | re.ASCII)
 
     if not match:
         raise ContentRangeError(
