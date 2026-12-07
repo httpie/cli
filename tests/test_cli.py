@@ -71,6 +71,17 @@ class TestItemParsing:
             'bob:': 'foo'
         }
 
+    @pytest.mark.parametrize('string, key, sep, value', [
+        ('foo[bar:baz]=foobar', 'foo[bar:baz]', '=', 'foobar'),
+        ('foo[a][b:c]:=123', 'foo[a][b:c]', ':=', '123'),
+        ('foo[a:b][c:d]=x:y', 'foo[a:b][c:d]', '=', 'x:y'),
+        ('X-Header:a[b]=c', 'X-Header', ':', 'a[b]=c'),
+        ('X-Header:foo[a:b]=c', 'X-Header', ':', 'foo[a:b]=c'),
+    ])
+    def test_nested_json_key_with_colon(self, string, key, sep, value):
+        expected = KeyValueArg(orig=string, key=key, sep=sep, value=value)
+        assert self.key_value_arg(string) == expected
+
     def test_valid_items(self):
         items = RequestItems.from_args([
             self.key_value_arg('string=value'),
