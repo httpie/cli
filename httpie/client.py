@@ -101,7 +101,7 @@ def collect_messages(
             request=prepared_request,
             always=args.compress > 1,
         )
-    response_count = 0
+    redirects_followed = 0
     expired_cookies = []
     while prepared_request:
         yield prepared_request
@@ -121,15 +121,14 @@ def collect_messages(
                 response.headers.get('Set-Cookie', '')
             )
 
-            response_count += 1
-            if response.next:
-                if args.max_redirects and response_count == args.max_redirects:
+            if args.follow and response.next:
+                if args.max_redirects and redirects_followed == args.max_redirects:
                     raise requests.TooManyRedirects
-                if args.follow:
-                    prepared_request = response.next
-                    if args.all:
-                        yield response
-                    continue
+                redirects_followed += 1
+                prepared_request = response.next
+                if args.all:
+                    yield response
+                continue
             yield response
         break
 
