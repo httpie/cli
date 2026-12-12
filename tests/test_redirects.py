@@ -67,6 +67,16 @@ def test_max_redirects(httpbin):
     assert r.exit_status == ExitStatus.ERROR_TOO_MANY_REDIRECTS
 
 
+@pytest.mark.parametrize('follow', [False, True])
+def test_max_redirects_allows_one_redirect(httpbin, follow):
+    args = ['--max-redirects=1', '--print=h']
+    if follow:
+        args.append('--follow')
+    r = http(*args, httpbin + '/redirect/1', tolerate_error_exit_status=True)
+    assert r.exit_status == ExitStatus.SUCCESS
+    assert (HTTP_OK if follow else 'HTTP/1.1 302 FOUND') in r
+
+
 @pytest.mark.skipif(is_windows, reason='occasionally fails w/ ConnectionError for no apparent reason')
 @pytest.mark.parametrize('status_code', REDIRECTS_WITH_METHOD_BODY_PRESERVED)
 def test_follow_redirect_with_repost(httpbin, status_code):

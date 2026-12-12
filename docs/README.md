@@ -1442,6 +1442,8 @@ To change the default limit of maximum `30` redirects, use the `--max-redirects=
 $ http --follow --all --max-redirects=2 pie.dev/redirect/3
 ```
 
+This follows up to two redirects and reports an error if a third is needed. Without `--follow` (or `--download`, which implies it), the redirect limit does not apply.
+
 ## Proxies
 
 You can specify proxies to be used through the `--proxy` argument for each protocol (which is included in the value in case of redirects across protocols):
