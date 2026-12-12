@@ -54,7 +54,13 @@ def session_hostname_to_dirname(hostname: str, session_name: str) -> str:
 
 
 def strip_port(hostname: str) -> str:
-    return hostname.split(':')[0]
+    if hostname.startswith('['):
+        end = hostname.find(']')
+        if end != -1:
+            return hostname[:end + 1]
+    if hostname.count(':') == 1:
+        return hostname.split(':')[0]
+    return hostname
 
 
 def materialize_cookie(cookie: Cookie) -> Dict[str, Any]:
