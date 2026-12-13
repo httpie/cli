@@ -21,11 +21,11 @@ assert IS_MAN_PAGE, 'CLI definition does not understand we’re building man pag
 # Escape certain characters, so they are rendered properly on all terminals.
 # <https://man7.org/linux/man-pages/man7/groff_char.7.html>
 ESCAPE_MAP = {
-    '"': '\[dq]',
-    "'": '\[aq]',
-    '~': '\(ti',
-    '’': "\(ga",
-    '\\': '\e',
+    '"': r'\[dq]',
+    "'": r'\[aq]',
+    '~': r'\(ti',
+    '’': r"\(ga",
+    '\\': r'\e',
 }
 ESCAPE_MAP = {ord(key): value for key, value in ESCAPE_MAP.items()}
 
