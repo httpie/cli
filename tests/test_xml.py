@@ -97,3 +97,15 @@ def test_invalid_xml(file):
     # No formatting done, data is simply printed as-is.
     r = http(DUMMY_URL)
     assert xml_data in r
+
+
+@pytest.mark.parametrize('separator', ['\u0085', '\u2028', '\u2029'])
+def test_xml_preserves_unicode_separators(separator):
+    value = f'first{separator}last'
+    body = f'<item title="{value}">{value}</item>'
+
+    formatted = pretty_xml(parse_xml(body))
+    item = parse_xml(formatted).documentElement
+
+    assert item.getAttribute('title') == value
+    assert item.firstChild.data == value
