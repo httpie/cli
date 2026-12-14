@@ -77,6 +77,7 @@ class TestItemParsing:
         ('foo[a:b][c:d]=x:y', 'foo[a:b][c:d]', '=', 'x:y'),
         ('X-Header:a[b]=c', 'X-Header', ':', 'a[b]=c'),
         ('X-Header:foo[a:b]=c', 'X-Header', ':', 'foo[a:b]=c'),
+        (r'foo[a:b\:c:d]:=1', 'foo[a:b:c:d]', ':=', '1'),
     ])
     def test_nested_json_key_with_colon(self, string, key, sep, value):
         expected = KeyValueArg(orig=string, key=key, sep=sep, value=value)
