@@ -37,8 +37,9 @@ def pretty_xml(document: 'Document',
     }
     body = document.toprettyxml(**kwargs).decode(kwargs['encoding'])
 
-    # Remove blank lines automatically added by `toprettyxml()`.
-    lines = [line for line in body.splitlines() if line.strip()]
+    # Drop blank lines from toprettyxml() without treating Unicode line
+    # separators in text or attribute values as formatting.
+    lines = [line for line in body.split('\n') if line.strip()]
 
     # xml.dom automatically adds the declaration, even if
     # it is not present in the actual body. Remove it.
