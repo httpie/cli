@@ -449,6 +449,10 @@ def test_complex_json_arguments_with_non_json(httpbin, request_type, value):
         ),
         ([':=[1,2,3]'], {'': [1, 2, 3]}),
         ([':=[1,2,3]', 'foo=bar'], {'': [1, 2, 3], 'foo': 'bar'}),
+        (
+            ['foo[bar:baz]=foobar', 'foo[a][b:c]:=123'],
+            {'foo': {'bar:baz': 'foobar', 'a': {'b:c': 123}}},
+        ),
     ],
 )
 def test_nested_json_syntax(input_json, expected_json, httpbin):

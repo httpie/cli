@@ -5,7 +5,12 @@ import sys
 from copy import deepcopy
 from typing import List, Optional, Union
 
-from .constants import DEFAULT_FORMAT_OPTIONS, SEPARATOR_CREDENTIALS
+from .constants import (
+    DEFAULT_FORMAT_OPTIONS,
+    SEPARATOR_CREDENTIALS,
+    SEPARATOR_DATA_STRING,
+    SEPARATOR_HEADER,
+)
 from ..sessions import VALID_SESSION_NAME_PATTERN
 
 
@@ -76,6 +81,7 @@ class KeyValueArgType:
         # chosen as it will overwrite any shorter ones starting
         # at the same position in the `found` dictionary.
         separators = sorted(self.separators, key=len)
+        bracket_depth = 0
 
         for i, token in enumerate(tokens):
 
@@ -84,28 +90,86 @@ class KeyValueArgType:
 
             found = {}
             for sep in separators:
-                pos = token.find(sep)
+                pos = self._find_separator_pos(tokens, i, sep, bracket_depth)
                 if pos != -1:
                     found[pos] = sep
 
             if found:
                 # Starting first, longest separator found.
-                sep = found[min(found.keys())]
+                pos = min(found.keys())
+                sep = found[pos]
 
-                key, value = token.split(sep, 1)
-
-                # Any preceding tokens are part of the key.
-                key = ''.join(tokens[:i]) + key
-
-                # Any following tokens are part of the value.
-                value += ''.join(tokens[i + 1:])
+                key = ''.join(tokens[:i]) + token[:pos]
+                value = token[pos + len(sep):] + ''.join(tokens[i + 1:])
 
                 break
+
+            bracket_depth = self._update_bracket_depth(token, bracket_depth)
 
         else:
             raise argparse.ArgumentTypeError(f'{s!r} is not a valid value')
 
         return self.key_value_class(key=key, value=value, sep=sep, orig=s)
+
+    @staticmethod
+    def _update_bracket_depth(text: str, depth: int) -> int:
+        idx = 0
+        length = len(text)
+        while idx < length:
+            ch = text[idx]
+            if ch == '\\':
+                idx += 2
+                continue
+            if ch == '[':
+                depth += 1
+            elif ch == ']' and depth > 0:
+                depth -= 1
+            idx += 1
+        return depth
+
+    @staticmethod
+    def _has_closing_bracket(
+        tokens: List[Union[str, Escaped]],
+        token_index: int,
+        pos: int,
+    ) -> bool:
+        tail = [tokens[token_index][pos + 1:]] + [
+            t for t in tokens[token_index + 1:] if not isinstance(t, Escaped)
+        ]
+        for segment in tail:
+            idx = 0
+            length = len(segment)
+            while idx < length:
+                ch = segment[idx]
+                if ch == '\\':
+                    idx += 2
+                    continue
+                if ch == ']':
+                    return True
+                idx += 1
+        return False
+
+    def _find_separator_pos(
+        self,
+        tokens: List[Union[str, Escaped]],
+        token_index: int,
+        sep: str,
+        initial_depth: int,
+    ) -> int:
+        token = tokens[token_index]
+        if not (sep == SEPARATOR_HEADER and SEPARATOR_DATA_STRING in self.separators):
+            return token.find(sep)
+
+        start = 0
+        while True:
+            pos = token.find(sep, start)
+            if pos == -1:
+                return -1
+            depth = self._update_bracket_depth(token[:pos], initial_depth)
+            if depth > 0 and self._has_closing_bracket(tokens, token_index, pos):
+                start = pos + 1
+                continue
+            return pos
 
     def tokenize(self, s: str) -> List[Union[str, Escaped]]:
         r"""Tokenize the raw arg string
