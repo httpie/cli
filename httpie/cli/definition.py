@@ -486,8 +486,9 @@ output_options.add_argument(
     action='store_true',
     short_help='Show any intermediary requests/responses.',
     help="""
-    By default, only the final request/response is shown. Use this flag to show
-    any intermediary requests/responses as well. Intermediary requests include
+    When following redirects, only the original request and final response
+    are eligible for output by default. Use this flag to show any
+    intermediary requests/responses as well. Intermediary requests include
     followed redirects (with --follow), the first unauthorized request when
     Digest auth is used (--auth=digest), etc.
 

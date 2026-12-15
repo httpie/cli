@@ -26,11 +26,13 @@ def test_follow_without_all_redirects_hidden(httpbin, follow_flag):
     assert HTTP_OK in r
 
 
-@pytest.mark.xfail(True, reason="https://github.com/httpie/cli/issues/1082")
-def test_follow_output_options_used_for_redirects(httpbin):
-    r = http('--follow', '--print=H', httpbin + '/redirect/2')
+@pytest.mark.parametrize('print_options', ['H', 'Hh'])
+def test_follow_output_options_used_for_redirects(httpbin, print_options):
+    r = http('--follow', f'--print={print_options}', httpbin + '/redirect/2')
+    assert 'GET /redirect/2 HTTP/1.1' in r
     assert r.count('GET /') == 1
-    assert HTTP_OK not in r
+    assert 'HTTP/1.1 302' not in r
+    assert (HTTP_OK in r) == ('h' in print_options)
 
 
 def test_follow_all_output_options_used_for_redirects(httpbin):

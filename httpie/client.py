@@ -104,7 +104,8 @@ def collect_messages(
     response_count = 0
     expired_cookies = []
     while prepared_request:
-        yield prepared_request
+        if response_count == 0 or args.all:
+            yield prepared_request
         if not args.offline:
             send_kwargs_merged = requests_session.merge_environment_settings(
                 url=prepared_request.url,
