@@ -1682,7 +1682,7 @@ When there is a new release available for your platform (for example; if you ins
 
 ### Viewing intermediary requests/responses
 
-To see all the HTTP communication, i.e. the final request/response as well as any possible intermediary requests/responses, use the `--all` option.
+When following redirects, HTTPie only shows the original request and the final response, depending on the selected output options. To include intermediary requests and responses, use `--all`.
 The intermediary HTTP communication include followed redirects (with `--follow`), the first unauthorized request when HTTP digest authentication is used (`--auth=digest`), etc.
 
 ```bash
