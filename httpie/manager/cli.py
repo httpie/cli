@@ -60,7 +60,7 @@ COMMANDS['plugins'] = COMMANDS['cli']['plugins'] = {
     'help': 'Manage HTTPie plugins.',
     'install': [
         'Install the given targets from PyPI '
-        'or from a local paths.',
+        'or from local paths.',
         {
             'dest': 'targets',
             'metavar': 'TARGET',
@@ -83,7 +83,7 @@ COMMANDS['plugins'] = COMMANDS['cli']['plugins'] = {
             'dest': 'targets',
             'metavar': 'TARGET',
             'nargs': Qualifiers.ONE_OR_MORE,
-            'help': 'targets to install'
+            'help': 'targets to uninstall'
         }
     ],
     'list': [
@@ -133,7 +133,7 @@ parser = HTTPieManagerArgumentParser(
         Managing interface for the HTTPie itself. <https://httpie.io/docs#manager>
 
         Be aware that you might be looking for http/https commands for sending
-        HTTP requests. This command is only available for managing the HTTTPie
+        HTTP requests. This command is only available for managing the HTTPie
         plugins and the configuration around it.
         '''
     ),
