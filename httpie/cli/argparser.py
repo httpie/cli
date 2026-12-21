@@ -533,7 +533,8 @@ class HTTPieArgumentParser(BaseHTTPieArgumentParser):
             self.args.prettify = PRETTY_MAP[
                 'all' if self.env.stdout_isatty else 'none']
         elif (self.args.prettify and self.env.is_windows
-              and self.args.output_file):
+              and self.args.output_file
+              and 'colors' in PRETTY_MAP[self.args.prettify]):
             self.error('Only terminal output can be colorized on Windows.')
         else:
             # noinspection PyTypeChecker

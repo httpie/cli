@@ -23,3 +23,15 @@ class TestFakeWindows:
                  '--pretty=all', 'GET', httpbin + '/get',
                  env=env, tolerate_error_exit_status=True)
         assert 'Only terminal output can be colorized on Windows' in r.stderr
+
+    @pytest.mark.parametrize('pretty', ['none', 'format'])
+    def test_output_file_non_colour_pretty_allowed_on_windows(
+            self, tmp_path, httpbin, pretty):
+        env = MockEnvironment(is_windows=True)
+        output_file = tmp_path / f'test_output_file_{pretty}_allowed_on_windows'
+        r = http('--output', str(output_file),
+                 f'--pretty={pretty}', 'GET', httpbin + '/get',
+                 env=env)
+        assert r.exit_status == 0
+        assert 'Only terminal output can be colorized on Windows' not in r.stderr
+        assert output_file.exists()
