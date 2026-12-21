@@ -48,9 +48,11 @@ def get_default_config_dir() -> Path:
         return legacy_config_dir
 
     # 4. XDG
-    xdg_config_home_dir = os.environ.get(
-        ENV_XDG_CONFIG_HOME,  # 4.1. explicit
-        home_dir / DEFAULT_RELATIVE_XDG_CONFIG_HOME  # 4.2. default
+    # An empty value means unset, per the XDG spec; otherwise it would resolve
+    # relative to the CWD.
+    xdg_config_home_dir = (
+        os.environ.get(ENV_XDG_CONFIG_HOME)  # 4.1. explicit
+        or home_dir / DEFAULT_RELATIVE_XDG_CONFIG_HOME  # 4.2. default
     )
     return Path(xdg_config_home_dir) / DEFAULT_CONFIG_DIRNAME
 
