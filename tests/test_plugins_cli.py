@@ -1,5 +1,6 @@
 import pytest
 
+from httpie.manager.compat import PipError
 from httpie.status import ExitStatus
 from tests.utils.plugins_cli import parse_listing
 
@@ -89,6 +90,19 @@ def test_plugins_installation_failed(httpie_plugins, interface):
 
     assert result.exit_status == ExitStatus.ERROR
     assert result.stderr.splitlines()[-1].strip().startswith("Can't install")
+
+
+def test_plugins_installation_failed_debug_shows_pip_stderr(httpie_plugins, monkeypatch):
+    pip_stderr = b'Collecting httpie-broken\nERROR: fake pip failure for debug output\n'
+
+    def failing_run_pip(args):
+        raise PipError(b'', pip_stderr)
+
+    monkeypatch.setattr('httpie.manager.tasks.plugins.run_pip', failing_run_pip)
+    result = httpie_plugins('install', 'httpie-broken')
+
+    assert result.exit_status == ExitStatus.ERROR
+    assert '  Collecting httpie-broken\n  ERROR: fake pip failure for debug output\n' in result.stderr
 
 
 @pytest.mark.requires_installation
