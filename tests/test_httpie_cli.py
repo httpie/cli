@@ -126,6 +126,16 @@ def test_httpie_sessions_upgrade_all(tmp_path, mock_env, extra_args, extra_varia
         )
 
 
+def test_httpie_sessions_upgrade_all_without_sessions_dir(tmp_path, mock_env):
+    mock_env._create_temp_config_dir = False
+    mock_env.config_dir = tmp_path / "config"
+    mock_env.config_dir.mkdir()
+
+    result = httpie('cli', 'sessions', 'upgrade-all', env=mock_env)
+    assert result.exit_status == ExitStatus.SUCCESS
+    assert 'Traceback' not in result.stderr
+
+
 @pytest.mark.parametrize(
     'load_func, extra_options', [
         (json.loads, []),
