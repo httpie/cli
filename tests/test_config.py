@@ -82,6 +82,22 @@ def test_default_xdg_config_home(monkeypatch: MonkeyPatch, tmp_path: Path):
     assert get_default_config_dir() == expected_config_dir
 
 
+@pytest.mark.skipif(is_windows, reason='XDG_CONFIG_HOME needs *nix')
+def test_empty_xdg_config_home_is_treated_as_unset(
+    monkeypatch: MonkeyPatch, tmp_path: Path
+):
+    home_dir = tmp_path
+    monkeypatch.delenv(ENV_HTTPIE_CONFIG_DIR, raising=False)
+    monkeypatch.setenv(ENV_XDG_CONFIG_HOME, '')
+    monkeypatch.setenv('HOME', str(home_dir))
+    expected_config_dir = (
+        home_dir
+        / DEFAULT_RELATIVE_XDG_CONFIG_HOME
+        / DEFAULT_CONFIG_DIRNAME
+    )
+    assert get_default_config_dir() == expected_config_dir
+
+
 @pytest.mark.skipif(is_windows, reason='legacy config dir needs *nix')
 def test_legacy_config_dir(monkeypatch: MonkeyPatch, tmp_path: Path):
     home_dir = tmp_path
