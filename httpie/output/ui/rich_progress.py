@@ -135,7 +135,7 @@ class ProgressDisplay(BaseDisplay):
         if time_spent:
             [task] = self.progress_bar.tasks
             self._print_summary(
-                is_finished=task.finished,
+                is_finished=task.finished or task.total == 0,
                 observed_steps=task.completed,
                 time_spent=time_spent,
             )

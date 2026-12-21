@@ -187,6 +187,17 @@ class TestDownloads:
             finally:
                 os.chdir(orig_cwd)
 
+    @pytest.mark.parametrize('size, status', [(0, 'Done.'), (1, 'Interrupted.')])
+    def test_download_without_chunks(self, mock_env, size, status):
+        mock_env.show_displays = True
+        response = Response(url='http://example.org/', headers={'Content-Length': str(size)})
+        with open(os.devnull, 'wb') as output:
+            downloader = Downloader(mock_env, output_file=output)
+            downloader.start(initial_url=response.url, final_response=response)
+            downloader.finish()
+        mock_env.stderr.seek(0)
+        assert f'{status} 0 bytes' in mock_env.stderr.read()
+
     def test_download_interrupted(self, mock_env, httpbin_both):
         with open(os.devnull, 'w') as devnull:
             downloader = Downloader(mock_env, output_file=devnull)
