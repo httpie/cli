@@ -137,13 +137,15 @@ class PluginInstaller:
             targets,
             mode='upgrade'
         )
-        if not raw_stdout:
+        if exit_status != ExitStatus.SUCCESS or not raw_stdout:
             return exit_status
 
         stdout = raw_stdout.decode()
         installation_line = stdout.splitlines()[-1]
         if installation_line.startswith('Successfully installed'):
             self._clear_metadata(installation_line.split()[2:])
+
+        return exit_status
 
     def _uninstall(self, target: str) -> Optional[ExitStatus]:
         try:
