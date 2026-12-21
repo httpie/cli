@@ -71,9 +71,13 @@ def cli_upgrade_session(env: Environment, args: argparse.Namespace) -> ExitStatu
 
 def cli_upgrade_all_sessions(env: Environment, args: argparse.Namespace) -> ExitStatus:
     session_dir_path = env.config_dir / SESSIONS_DIR_NAME
+    if not session_dir_path.exists():
+        return ExitStatus.SUCCESS
 
     status = ExitStatus.SUCCESS
     for host_path in session_dir_path.iterdir():
+        if not host_path.is_dir():
+            continue
         hostname = host_path.name
         for session_path in host_path.glob("*.json"):
             session_name = session_path.stem
