@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Optional
 
+from rich.text import Text
+
 from httpie.context import Environment
 
 if TYPE_CHECKING:
@@ -64,9 +66,7 @@ class StatusDisplay(BaseDisplay):
         self, *, total: Optional[float], at: float, description: str
     ) -> None:
         self.observed = at
-        self.description = (
-            f'[progress.description]{description}[/progress.description]'
-        )
+        self.description = Text(description, style='progress.description')
 
         self.status = self.console.status(self.description, spinner='line')
         self.status.start()
@@ -80,7 +80,9 @@ class StatusDisplay(BaseDisplay):
             self.observed
         ).split()
         self.status.update(
-            status=f'{self.description} [progress.download]{observed_amount}/? {observed_unit}[/progress.download]'
+            status=self.description.copy().append(
+                f' {observed_amount}/? {observed_unit}', style='progress.download'
+            )
         )
 
     def stop(self, time_spent: float) -> None:
@@ -107,7 +109,7 @@ class ProgressDisplay(BaseDisplay):
         )
 
         assert total is not None
-        self.console.print(f'[progress.description]{description}')
+        self.console.print(Text(description, style='progress.description'))
         self.progress_bar = Progress(
             '[',
             BarColumn(),

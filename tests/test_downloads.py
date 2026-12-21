@@ -2,17 +2,19 @@ import os
 import tempfile
 import time
 import requests
+from io import StringIO
 from unittest import mock
 from urllib.request import urlopen
 
 import pytest
+import responses
 from requests.structures import CaseInsensitiveDict
 
 from httpie.downloads import (
     parse_content_range, filename_from_content_disposition, filename_from_url,
     get_unique_filename, ContentRangeError, Downloader, PARTIAL_CONTENT
 )
-from .utils import http, MockEnvironment
+from .utils import DUMMY_URL, http, MockEnvironment
 
 
 class Response(requests.Response):
@@ -129,6 +131,17 @@ class TestDownloads:
         r = http('--download', httpbin_both.url + robots_txt, env=env)
         assert 'Downloading' in r.stderr
         assert body == r
+
+    @pytest.mark.parametrize('headers', [{'Content-Length': '3'}, {}])
+    @responses.activate
+    def test_download_displays_literal_filename(self, tmp_path, monkeypatch, headers):
+        monkeypatch.chdir(tmp_path)
+        responses.add(responses.GET, DUMMY_URL, body=b'abc', headers=headers)
+        filename = 'report[final].csv'
+        r = http('--download', '--output', filename, DUMMY_URL,
+                 env=MockEnvironment(show_displays=True, stdout=StringIO()))
+        assert f'Downloading to {filename}' in r.stderr
+        assert (tmp_path / filename).read_bytes() == b'abc'
 
     def test_download_with_Content_Length(self, mock_env, httpbin_both):
         with open(os.devnull, 'w') as devnull:
