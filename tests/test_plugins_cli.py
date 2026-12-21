@@ -133,6 +133,20 @@ def test_plugins_upgrade(httpie_plugins, httpie_plugins_success, dummy_plugin):
 
 
 @pytest.mark.requires_installation
+def test_plugins_upgrade_failed(httpie_plugins, interface):
+    # pip prints progress to stdout before the build fails, which is the
+    # case where upgrade() used to drop the failure exit status.
+    plugin = interface.make_dummy_plugin()
+    with open(plugin.path / 'setup.py', 'a') as stream:
+        stream.write('raise RuntimeError("broken build")\n')
+
+    result = httpie_plugins('upgrade', plugin.path)
+
+    assert result.exit_status == ExitStatus.ERROR
+    assert result.stderr.splitlines()[-1].strip().startswith("Can't upgrade")
+
+
+@pytest.mark.requires_installation
 def test_broken_plugins(httpie_plugins, httpie_plugins_success, dummy_plugin, broken_plugin):
     httpie_plugins_success("install", dummy_plugin.path, broken_plugin.path)
 
