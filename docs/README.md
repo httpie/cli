@@ -2378,6 +2378,19 @@ When using HTTPie from shell scripts, it can be handy to set the `--check-status
 It instructs HTTPie to exit with an error if the HTTP status is one of `3xx`, `4xx`, or `5xx`.
 The exit status will be `3` (unless `--follow` is set), `4`, or `5`, respectively.
 
+HTTPie uses the following exit statuses:
+
+| Status | Meaning |
+|--------|---------|
+| `0` | Success |
+| `1` | Error (also used when a `--download` body is incomplete) |
+| `2` | Request timed out (see `--timeout`) |
+| `3` | HTTP `3xx` redirection, only with `--check-status` (unless `--follow` is set) |
+| `4` | HTTP `4xx` client error, only with `--check-status` |
+| `5` | HTTP `5xx` server error, only with `--check-status` |
+| `6` | Too many redirects (see `--max-redirects`) |
+| `130` | Interrupted by Ctrl-C (128 + SIGINT) |
+
 ```bash
 #!/bin/bash
 
