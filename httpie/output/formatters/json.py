@@ -4,10 +4,7 @@ from ...plugins import FormatterPlugin
 
 
 class JSONFormatter(FormatterPlugin):
-
-    def __init__(self, **kwargs):
-        super().__init__(**kwargs)
-        self.enabled = self.format_options['json']['format']
+    format_options_key = ('json', 'format')
 
     def format_body(self, body: str, mime: str) -> str:
         maybe_json = [

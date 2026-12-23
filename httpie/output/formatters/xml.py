@@ -51,10 +51,7 @@ def pretty_xml(document: 'Document',
 
 
 class XMLFormatter(FormatterPlugin):
-
-    def __init__(self, **kwargs):
-        super().__init__(**kwargs)
-        self.enabled = self.format_options['xml']['format']
+    format_options_key = ('xml', 'format')
 
     def format_body(self, body: str, mime: str):
         if 'xml' not in mime:
