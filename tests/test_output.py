@@ -66,6 +66,7 @@ class TestQuietFlag:
             '--quiet', '--check-status', httpbin + '/status/500',
             tolerate_error_exit_status=True,
         )
+        assert r.exit_status == ExitStatus.ERROR_HTTP_5XX
         assert 'http: warning: HTTP 500' in r.stderr
 
     def test_quiet_with_check_status_non_zero_pipe(self, httpbin):
@@ -74,6 +75,7 @@ class TestQuietFlag:
             tolerate_error_exit_status=True,
             env=MockEnvironment(stdout_isatty=False)
         )
+        assert r.exit_status == ExitStatus.ERROR_HTTP_5XX
         assert 'http: warning: HTTP 500' in r.stderr
 
     def test_quiet_quiet_with_check_status_non_zero(self, httpbin):
@@ -81,6 +83,7 @@ class TestQuietFlag:
             '--quiet', '--quiet', '--check-status', httpbin + '/status/500',
             tolerate_error_exit_status=True,
         )
+        assert r.exit_status == ExitStatus.ERROR_HTTP_5XX
         assert not r.stderr
 
     def test_quiet_quiet_with_check_status_non_zero_pipe(self, httpbin):
@@ -89,7 +92,8 @@ class TestQuietFlag:
             tolerate_error_exit_status=True,
             env=MockEnvironment(stdout_isatty=False)
         )
-        assert 'http: warning: HTTP 500' in r.stderr
+        assert r.exit_status == ExitStatus.ERROR_HTTP_5XX
+        assert not r.stderr
 
     @mock.patch('httpie.core.program')
     @pytest.mark.parametrize('flags, expected_warnings', [
