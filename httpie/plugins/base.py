@@ -1,4 +1,4 @@
-from typing import Tuple
+from typing import Optional, Tuple
 
 
 class BasePlugin:
@@ -127,6 +127,9 @@ class FormatterPlugin(BasePlugin):
 
     """
     group_name = 'format'
+    # The ``format_options`` key that controls whether this formatter is
+    # enabled, e.g. ``('json', 'format')``. ``None`` means always enabled.
+    format_options_key: Optional[Tuple[str, ...]] = None
 
     def __init__(self, **kwargs):
         """
@@ -138,6 +141,11 @@ class FormatterPlugin(BasePlugin):
         self.enabled = True
         self.kwargs = kwargs
         self.format_options = kwargs['format_options']
+        if self.format_options_key is not None:
+            options = self.format_options
+            for key in self.format_options_key:
+                options = options[key]
+            self.enabled = bool(options)
 
     def format_headers(self, headers: str) -> str:
         """Return processed `headers`
