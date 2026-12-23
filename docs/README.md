@@ -1669,7 +1669,7 @@ This doesn’t affect output to a file via `--output` or `--download`.
 $ http --quiet pie.dev/post enjoy='the silence'
 ```
 
-If you’d like to silence warnings as well, use `-q` or `--quiet` twice:
+If you’d like to silence warnings as well, use `-q` or `--quiet` twice, even when standard output is redirected or piped. The exit status is unchanged:
 
 ```bash
 # There will be no output, even in case of an unexpected response status code:
