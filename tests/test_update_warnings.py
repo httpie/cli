@@ -9,6 +9,7 @@ import pytest
 
 from httpie.internal.daemon_runner import STATUS_FILE
 from httpie.internal.daemons import spawn_daemon
+from httpie.internal.update_warnings import PACKAGE_INDEX_LINK
 from httpie.status import ExitStatus
 
 from .utils import PersistentMockEnvironment, http, httpie
@@ -72,6 +73,14 @@ def test_fetch(static_fetch_data, without_warnings):
         version_data['last_released_versions'][BUILD_CHANNEL_2]
         == LOWEST_VERSION
     )
+
+
+def test_fetch_tls_verification(static_fetch_data, without_warnings):
+    http('fetch_updates', '--daemon', env=without_warnings)
+
+    static_fetch_data.assert_called_once()
+    assert static_fetch_data.call_args[0] == (PACKAGE_INDEX_LINK,)
+    assert static_fetch_data.call_args[1].get('verify', True) is True
 
 
 def test_fetch_dont_override_existing_layout(
