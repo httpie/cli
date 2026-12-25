@@ -168,7 +168,9 @@ class Environment:
             self.stderr = original_stderr
 
     def log_error(self, msg: str, level: LogLevel = LogLevel.ERROR) -> None:
-        if self.stdout_isatty and self.quiet >= LOG_LEVEL_DISPLAY_THRESHOLDS[level]:
+        # `--quiet` replaces stderr with the devnull stream, so a message below the quiet level goes to it. Redirecting
+        # stdout does not undo that: a script piping the output still asked for silence.
+        if self.quiet >= LOG_LEVEL_DISPLAY_THRESHOLDS[level]:
             stderr = self.stderr  # Not directly /dev/null, since stderr might be mocked
         else:
             stderr = self._orig_stderr
