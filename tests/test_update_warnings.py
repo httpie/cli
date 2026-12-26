@@ -238,3 +238,12 @@ def higher_build_channel(mocker):
 @pytest.fixture
 def lower_build_channel(mocker):
     mocker.patch('httpie.internal.update_warnings.BUILD_CHANNEL', BUILD_CHANNEL_2)
+
+
+def test_fetch_verifies_tls(static_fetch_data, without_warnings):
+    # The update check fetches over HTTPS: certificate verification stays
+    # on, so a network attacker can't tamper with the version metadata.
+    httpie('cli', 'check-updates', env=without_warnings)
+    assert static_fetch_data.call_args
+    _, kwargs = static_fetch_data.call_args
+    assert kwargs.get('verify') is not False
