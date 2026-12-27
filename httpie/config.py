@@ -38,6 +38,9 @@ def get_default_config_dir() -> Path:
 
     # 2. Windows
     if is_windows:
+        xdg_config_home_dir = os.environ.get(ENV_XDG_CONFIG_HOME)
+        if xdg_config_home_dir:
+            return Path(xdg_config_home_dir) / DEFAULT_CONFIG_DIRNAME
         return DEFAULT_WINDOWS_CONFIG_DIR
 
     home_dir = Path.home()

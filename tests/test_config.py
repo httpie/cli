@@ -57,7 +57,6 @@ def test_default_options_overwrite(httpbin):
     }
 
 
-@pytest.mark.skipif(is_windows, reason='XDG_CONFIG_HOME needs *nix')
 def test_explicit_xdg_config_home(monkeypatch: MonkeyPatch, tmp_path: Path):
     home_dir = tmp_path
     monkeypatch.delenv(ENV_HTTPIE_CONFIG_DIR, raising=False)
@@ -101,4 +100,14 @@ def test_custom_config_dir(monkeypatch: MonkeyPatch, tmp_path: Path):
 @pytest.mark.skipif(not is_windows, reason='windows-only')
 def test_windows_config_dir(monkeypatch: MonkeyPatch):
     monkeypatch.delenv(ENV_HTTPIE_CONFIG_DIR, raising=False)
+    monkeypatch.delenv(ENV_XDG_CONFIG_HOME, raising=False)
     assert get_default_config_dir() == DEFAULT_WINDOWS_CONFIG_DIR
+
+
+@pytest.mark.skipif(not is_windows, reason='windows-only')
+def test_windows_xdg_config_home(monkeypatch: MonkeyPatch, tmp_path: Path):
+    monkeypatch.delenv(ENV_HTTPIE_CONFIG_DIR, raising=False)
+    custom_xdg_config_home = tmp_path / 'custom_xdg_config_home'
+    monkeypatch.setenv(ENV_XDG_CONFIG_HOME, str(custom_xdg_config_home))
+    expected_config_dir = custom_xdg_config_home / DEFAULT_CONFIG_DIRNAME
+    assert get_default_config_dir() == expected_config_dir
