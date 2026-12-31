@@ -28,6 +28,10 @@ def parse_content_range(content_range: str, resumed_from: int) -> int:
     """
     Parse and validate Content-Range header.
 
+    The ``bytes`` range unit is matched case-insensitively (ASCII) per
+    RFC 9110 Section 14.1.
+
+    <https://www.rfc-editor.org/rfc/rfc9110.html#section-14.1>
     <https://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html>
 
     :param content_range: the value of a Content-Range response header
