@@ -2021,7 +2021,7 @@ There are three mutually exclusive ways through which HTTPie determines
 the output filename (with decreasing priority):
 
 1. You can explicitly provide it via `--output, -o`. The file gets overwritten if it already exists (or appended to with `--continue, -c`).
-2. The server may specify the filename in the optional `Content-Disposition` response header. Any leading dots are stripped from a server-provided filename.
+2. The server may specify the filename in the optional `Content-Disposition` response header. If both `filename` and the encoded `filename*` parameter are present, `filename*` takes precedence. Any leading dots are stripped from a server-provided filename.
 3. The last resort HTTPie uses is to generate the filename from a combination of the request URL and the response `Content-Type`. The initial URL is always used as the basis for the generated filename — even if there has been one or more redirects.
 
 To prevent data loss by overwriting, HTTPie adds a unique numerical suffix to the filename when necessary (unless specified with `--output, -o`).

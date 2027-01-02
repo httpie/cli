@@ -60,6 +60,24 @@ class TestDownloadUtils:
     def test_Content_Disposition_parsing(self, header, expected_filename):
         assert filename_from_content_disposition(header) == expected_filename
 
+    @pytest.mark.parametrize('parameters', [
+        '{extended}',
+        'filename=fallback.txt; {extended}',
+        '{extended}; filename=fallback.txt',
+    ])
+    @pytest.mark.parametrize('extended, expected_filename', [
+        ("filename*=UTF-8''%E4%B8%AD%E6%96%87.txt", '\u4e2d\u6587.txt'),
+        ("filename*=UTF-8'en'%E2%82%AC%20rates.txt", '\u20ac rates.txt'),
+        ("filename*=ISO-8859-1''caf%E9.txt", 'caf\u00e9.txt'),
+        ("FILENAME*=UTF-8''%2Ftmp%2F.hidden.txt", 'hidden.txt'),
+        ("filename*=UTF-8''%20.hidden.txt%20", 'hidden.txt'),
+    ])
+    def test_Content_Disposition_extended_filename(
+        self, parameters, extended, expected_filename
+    ):
+        header = 'attachment; ' + parameters.format(extended=extended)
+        assert filename_from_content_disposition(header) == expected_filename
+
     def test_filename_from_url(self):
         assert 'foo.txt' == filename_from_url(
             url='http://example.org/foo',
@@ -121,6 +139,21 @@ class TestDownloadUtils:
 
 
 class TestDownloads:
+
+    @pytest.mark.parametrize('parameters', [
+        "filename=fallback.txt; filename*=UTF-8''%E4%B8%AD%E6%96%87.txt",
+        "filename*=UTF-8''%E4%B8%AD%E6%96%87.txt; filename=fallback.txt",
+    ])
+    def test_download_prefers_extended_filename(self, tmp_path, monkeypatch, parameters):
+        monkeypatch.chdir(tmp_path)
+        response = Response('http://example.org/download', headers={
+            'Content-Disposition': 'attachment; ' + parameters,
+        })
+        with Downloader._get_output_file_from_response(response.url, response) as output:
+            assert output.name == '\u4e2d\u6587.txt'
+            output.write(b'downloaded')
+        assert (tmp_path / '\u4e2d\u6587.txt').read_bytes() == b'downloaded'
+        assert not (tmp_path / 'fallback.txt').exists()
 
     def test_actual_download(self, httpbin_both, httpbin):
         robots_txt = '/robots.txt'
