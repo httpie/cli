@@ -5,6 +5,7 @@ Download mode implementation.
 import mimetypes
 import os
 import re
+from email.utils import collapse_rfc2231_value
 from mailbox import Message
 from time import monotonic
 from typing import IO, Optional, Tuple
@@ -96,6 +97,11 @@ def filename_from_content_disposition(
 
     msg = Message(f'Content-Disposition: {content_disposition}')
     filename = msg.get_filename()
+    # RFC 6266: prefer filename* over filename regardless of parameter order.
+    for name, value in msg.get_params(header='content-disposition', failobj=[]):
+        if name == 'filename' and isinstance(value, tuple):
+            filename = collapse_rfc2231_value(value).strip()
+            break
     if filename:
         # Basic sanitation.
         filename = os.path.basename(filename).lstrip('.').strip()
